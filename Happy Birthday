@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Shone</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(to top, #ff9a9e, #fad0c4);
+    overflow-x:hidden;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    position:relative;
+}
+
+/* Sparkle Particles */
+.particle {
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    opacity:0.8;
+    animation: sparkle 4s linear infinite;
+}
+
+@keyframes sparkle {
+    0% { transform: translateY(0) translateX(0) scale(1);}
+    50% { transform: translateY(-20px) translateX(10px) scale(1.5);}
+    100% { transform: translateY(0) translateX(0) scale(1);}
+}
+
+h1 {
+    font-size:3rem;
+    text-align:center;
+    margin-bottom:20px;
+    animation: floatText 2s infinite alternate;
+    text-shadow:2px 2px 10px #ff1493;
+}
+@keyframes floatText {0%{transform:translateY(0);}100%{transform:translateY(-20px);}}
+
+#countdown {
+    font-size:2rem;
+    margin-bottom:30px;
+    text-shadow:1px 1px 5px #ff1493;
+}
+
+/* Floating hearts & balloons */
+.heart, .balloon {
+    position:absolute;
+    opacity:0.8;
+    z-index:1;
+}
+
+.heart {
+    width:25px;
+    height:25px;
+    background:red;
+    clip-path: polygon(50% 0%, 61% 18%, 98% 35%, 80% 65%, 50% 100%, 20% 65%, 2% 35%, 39% 18%);
+    animation: floatUp linear infinite;
+}
+
+.balloon {
+    width:35px;
+    height:50px;
+    border-radius:50% 50% 50% 50%;
+    animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {0%{transform:translateY(100vh) rotate(0deg);}100%{transform:translateY(-150vh) rotate(360deg);}}
+
+/* Surprise Button */
+#surpriseBtn {
+    padding:15px 35px;
+    font-size:1.5rem;
+    background:#ff1493;
+    border:none;
+    border-radius:15px;
+    cursor:pointer;
+    display:none;
+    animation: pulse 1.5s infinite;
+    z-index:3;
+}
+@keyframes pulse {0%{transform:scale(1);}50%{transform:scale(1.2);}100%{transform:scale(1);}}
+
+/* Sections */
+.section {display:none; flex-direction:column; align-items:center; text-align:center; padding:20px; position:relative; width:90%;}
+
+.photos img {
+    width:80%;
+    max-width:300px;
+    margin:15px 0;
+    border-radius:15px;
+    opacity:0;
+    transform: scale(0.8);
+    transition: all 1s ease;
+    z-index:3;
+}
+
+.nextBtn {
+    padding:10px 25px;
+    font-size:1.2rem;
+    margin-top:20px;
+    cursor:pointer;
+    border:none;
+    border-radius:10px;
+    background:#ff4500;
+    color:white;
+    z-index:3;
+}
+
+.slideIn {animation: slideIn 1s forwards;}
+@keyframes slideIn {0%{transform:translateX(100%);opacity:0;}100%{transform:translateX(0);opacity:1;}}
+
+.bubble {
+    position:absolute;
+    border-radius:50%;
+    background: rgba(255,255,255,0.7);
+    animation: bubbleBlast 1s forwards;
+}
+
+@keyframes bubbleBlast {0%{transform:scale(0);}100%{transform:scale(1.5);opacity:0;}}
+
+.confettiBurst {
+    position:absolute;
+    width:8px;
+    height:8px;
+    background:hsl(0,100%,50%);
+    border-radius:50%;
+    animation: confettiFly 1s forwards;
+}
+@keyframes confettiFly {0%{transform:translate(0,0);opacity:1;}100%{transform:translate(var(--x), var(--y));opacity:0;}}
+
+/* Responsive */
+@media(max-width:600px){
+    h1 {font-size:2rem;}
+    #countdown {font-size:1.5rem;}
+    #surpriseBtn {font-size:1.2rem;}
+    .nextBtn {font-size:1rem;}
+}
+</style>
+</head>
+<body>
+
+<h1>Happy Birthday, Shone! 🎉</h1>
+<div id="countdown"></div>
+<button id="surpriseBtn">🎁 Surprise! 🎁</button>
+
+<div id="photosSection" class="section photos"></div>
+<div id="messageSection" class="section">
+    <p id="messageText"></p>
+    <button class="nextBtn" id="nextMessageBtn">Next</button>
+</div>
+<div id="loveSection" class="section">
+    <p id="loveText"></p>
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-happyrock.mp3" type="audio/mpeg">
+</audio>
+<button id="musicBtn" style="position:fixed;top:20px;right:20px;padding:10px 15px;background:#ff1493;color:white;border:none;border-radius:10px;z-index:5;">🔊 Play Music</button>
+
+<script>
+// Countdown
+const countdownEl = document.getElementById('countdown');
+const surpriseBtn = document.getElementById('surpriseBtn');
+const targetDate = new Date('2025-12-09T00:00:00');
+function updateCountdown(){
+    const now = new Date();
+    const diff = targetDate - now;
+    if(diff <=0){
+        countdownEl.style.display='none';
+        surpriseBtn.style.display='inline-block';
+        clearInterval(countdownInterval);
+    } else {
+        const days = Math.floor(diff / (1000*60*60*24));
+        const hours = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+        const minutes = Math.floor((diff%(1000*60*60))/(1000*60));
+        const seconds = Math.floor((diff%(1000*60))/1000);
+        countdownEl.innerHTML=`${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+}
+const countdownInterval = setInterval(updateCountdown,1000);
+updateCountdown();
+
+// Sparkle particles
+function createParticles(){
+    const particle=document.createElement('div');
+    particle.classList.add('particle');
+    particle.style.left=Math.random()*100+'vw';
+    particle.style.top=Math.random()*100+'vh';
+    particle.style.animationDuration=(3+Math.random()*3)+'s';
+    document.body.appendChild(particle);
+    setTimeout(()=>particle.remove(),6000);
+}
+setInterval(createParticles,150);
+
+// Floating hearts, balloons
+function createFloating(){
+    const heart=document.createElement('div');
+    heart.classList.add('heart');
+    heart.style.left=Math.random()*100+'vw';
+    heart.style.animationDuration=(5+Math.random()*5)+'s';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),12000);
+
+    const balloon=document.createElement('div');
+    balloon.classList.add('balloon');
+    balloon.style.left=Math.random()*100+'vw';
+    balloon.style.background=`hsl(${Math.random()*360},70%,70%)`;
+    balloon.style.animationDuration=(7+Math.random()*5)+'s';
+    document.body.appendChild(balloon);
+    setTimeout(()=>balloon.remove(),14000);
+}
+setInterval(createFloating,500);
+
+// Confetti Burst
+function confettiBurst(x,y){
+    for(let i=0;i<30;i++){
+        const confetti=document.createElement('div');
+        confetti.classList.add('confettiBurst');
+        confetti.style.left=x+'px';
+        confetti.style.top=y+'px';
+        confetti.style.setProperty('--x',(Math.random()*200-100)+'px');
+        confetti.style.setProperty('--y',(Math.random()*200-100)+'px');
+        document.body.appendChild(confetti);
+        setTimeout(()=>confetti.remove(),1000);
+    }
+}
+
+// Music Control
+const bgMusic = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.addEventListener('click',()=>{
+    if(bgMusic.paused){bgMusic.play(); musicBtn.textContent='🔊 Pause Music';}
+    else{bgMusic.pause(); musicBtn.textContent='🔊 Play Music';}
+});
+
+// Surprise Button
+const photosSection = document.getElementById('photosSection');
+const messageSection = document.getElementById('messageSection');
+const loveSection = document.getElementById('loveSection');
+const messageText = document.getElementById('messageText');
+const loveText = document.getElementById('loveText');
+const nextMessageBtn = document.getElementById('nextMessageBtn');
+
+// Replace these URLs with her real photos
+const photos = [
+    'https://via.placeholder.com/300x400?text=Photo1',
+    'https://via.placeholder.com/300x400?text=Photo2',
+    'https://via.placeholder.com/300x400?text=Photo3'
+];
+
+surpriseBtn.addEventListener('click',(e)=>{
+    surpriseBtn.style.display='none';
+    photosSection.style.display='flex';
+    photosSection.style.flexDirection='column';
+    confettiBurst(e.clientX,e.clientY);
+
+    photos.forEach((src,index)=>{
+        const img=document.createElement('img');
+        img.src=src;
+        photosSection.appendChild(img);
+        setTimeout(()=>{img.style.opacity=1; img.style.transform='scale(1)';},index*500);
+
+        for(let i=0;i<15;i++){
+            const bubble=document.createElement('div');
+            bubble.classList.add('bubble');
+            bubble.style.left=(Math.random()*img.width)+'px';
+            bubble.style.top=(Math.random()*img.height)+'px';
+            img.parentElement.appendChild(bubble);
+            setTimeout(()=>bubble.remove(),1000);
+        }
+    });
+
+    const nextBtn=document.createElement('button');
+    nextBtn.textContent='Next';
+    nextBtn.classList.add('nextBtn');
+    photosSection.appendChild(nextBtn);
+
+    nextBtn.addEventListener('click',(e)=>{
+        confettiBurst(e.clientX,e.clientY);
+        photosSection.style.display='none';
+        messageSection.style.display='flex';
+        messageText.classList.add('slideIn');
+        messageText.textContent="Shone, you are my world. Every moment with you is magical. Happy Birthday, my love! ❤️🎂✨";
+    });
+});
+
+nextMessageBtn.addEventListener('click',(e)=>{
+    confettiBurst(e.clientX,e.clientY);
+    messageSection.style.display='none';
+    loveSection.style.display='flex';
+    loveText.classList.add('slideIn');
+    loveText.textContent="I love you beyond words, beyond time, beyond everything. You complete my soul, Shone. 💖🌟🎈";
+});
+</script>
+
+</body>
+</html>
